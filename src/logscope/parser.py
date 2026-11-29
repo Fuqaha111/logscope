@@ -1,28 +1,19 @@
 import re
 from datetime import datetime
 from logscope.models import LogEntry
-from pathlib import path
+from pathlib import Path
 import gzip
 import sys
 import io
 
-# 203.0.113.7 - - [18/Nov/2026:14:02:11 +0000] "GET /api/items?page=2 HTTP/1.1" 200 5123 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64)"
 
-"""
-F2. Streaming input. Read files line by line using generators so memory does not grow with file size.
- Accept several files, a directory, or - for standard input. Read .gz files transparently with gzip. 
- Decode with errors="replace" so invalid bytes never crash the tool.
-"""
-
-
-    
 
 def input_type(sources):
     for source in sources:
         if source == "-":
             yield from read_stdin()
         else:
-            p = path(source)
+            p = Path(source)
 
             if p.is_dir():
                 yield from read_directory(p) 
@@ -34,12 +25,20 @@ def input_type(sources):
                 raise FileNotFoundError (f"path {source} not found")
 
 def read_stdin():
-    stream = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", error="replace")
+    stream = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace")
     for line in stream:
         yield line
 
-def read_directory():
-    pass
+def read_directory(path):
+    directory = Path(path)
+
+    for item in sorted(directory.iterdir()):
+        if item.is_file():
+            yield from read_file(item)
+
+        elif item.is_dir():
+            yield from read_directory(item)
+
     
 
 def read_file(path):
