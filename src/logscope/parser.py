@@ -3,6 +3,8 @@ from datetime import datetime
 from logscope.models import LogEntry
 from pathlib import path
 import gzip
+import sys
+import io
 
 # 203.0.113.7 - - [18/Nov/2026:14:02:11 +0000] "GET /api/items?page=2 HTTP/1.1" 200 5123 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64)"
 
@@ -12,15 +14,18 @@ F2. Streaming input. Read files line by line using generators so memory does not
  Decode with errors="replace" so invalid bytes never crash the tool.
 """
 
+
+    
+
 def input_type(sources):
     for source in sources:
         if source == "-":
-            yield from read_file()  # ---- TO DO ---- change to function stdin when done
+            yield from read_stdin()
         else:
             p = path(source)
 
             if p.is_dir():
-                yield from read_file(p) # ---- TO DO ---- change to function directort when done
+                yield from read_directory(p) 
 
             elif p.is_file():
                 yield from read_file(p)
@@ -28,7 +33,13 @@ def input_type(sources):
             else:
                 raise FileNotFoundError (f"path {source} not found")
 
+def read_stdin():
+    stream = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", error="replace")
+    for line in stream:
+        yield line
 
+def read_directory():
+    pass
     
 
 def read_file(path):
