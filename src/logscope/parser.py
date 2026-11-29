@@ -1,15 +1,27 @@
 import re
 from datetime import datetime
 from logscope.models import LogEntry
+from pathlib import path
+import gzip
 
 # 203.0.113.7 - - [18/Nov/2026:14:02:11 +0000] "GET /api/items?page=2 HTTP/1.1" 200 5123 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64)"
 
 """
-Parse each line with a compiled regular expression into a LogEntry dataclass with typed 
-fields (ip: str, timestamp: datetime with time zone, method: str, 
-path: str, status: int, size: int, referrer: str 
-| None, user_agent: str | None).
+F2. Streaming input. Read files line by line using generators so memory does not grow with file size.
+ Accept several files, a directory, or - for standard input. Read .gz files transparently with gzip. 
+ Decode with errors="replace" so invalid bytes never crash the tool.
 """
+
+def open_text(path):
+    if path.suffix == ".gz":
+        opener = gzip.open
+    else:
+        opener = open
+    with opener(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            yield line
+
+
 
 LOG_PATTERN = re.compile(
     r'(?P<ip>\S+) \S+ \S+ '
