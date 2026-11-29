@@ -12,14 +12,36 @@ F2. Streaming input. Read files line by line using generators so memory does not
  Decode with errors="replace" so invalid bytes never crash the tool.
 """
 
-def open_text(path):
+def input_type(sources):
+    for source in sources:
+        if source == "-":
+            yield from read_file()  # ---- TO DO ---- change to function stdin when done
+        else:
+            p = path(source)
+
+            if p.is_dir():
+                yield from read_file(p) # ---- TO DO ---- change to function directort when done
+
+            elif p.is_file():
+                yield from read_file(p)
+
+            else:
+                raise FileNotFoundError (f"path {source} not found")
+
+
+    
+
+def read_file(path):
+    path = path(path)
     if path.suffix == ".gz":
         opener = gzip.open
     else:
         opener = open
-    with opener(path, encoding="utf-8", errors="replace") as f:
+    with opener(path, "rt", encoding="utf-8", errors="replace") as f:
         for line in f:
             yield line
+
+        
 
 
 
