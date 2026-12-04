@@ -42,7 +42,7 @@ def read_directory(path):
     
 
 def read_file(path):
-    path = path(path)
+    path = Path(path)
     if path.suffix == ".gz":
         opener = gzip.open
     else:
