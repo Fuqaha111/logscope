@@ -59,7 +59,7 @@ LOG_PATTERN = re.compile(
     r'(?P<ip>\S+) \S+ \S+ '
     r'\[(?P<timestamp>[^\]]+)\] '
     r'"(?P<method>\S+) (?P<path>\S+) [^"]*" '
-    r'(?P<status>\d{3}) (?P<size>\d+|-) '
+    r'(?P<status>\d{3}) (?P<size>\d+) '
     r'"(?P<referrer>[^"]*)" "(?P<user_agent>[^"]*)"'
 )
 
